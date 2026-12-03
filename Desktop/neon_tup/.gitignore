@@ -1,0 +1,16 @@
+# Flutter / Dart
+.dart_tool/
+.packages
+build/
+*.iml
+.flutter-plugins
+.flutter-plugins-dependencies
+pubspec.lock
+
+# Android (build_apk.py yeniden oluşturur)
+android/
+dist/
+local.properties
+key.properties
+*.jks
+*.keystore
