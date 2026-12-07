@@ -15,10 +15,10 @@ class Config {
   static const bool useTestAds = true;
 
   // --- Kendi AdMob ID'lerin (yayın için) ---
-  static const String prodAppId = 'ca-app-pub-0000000000000000~0000000000';
-  static const String prodBannerId = 'ca-app-pub-0000000000000000/0000000000';
-  static const String prodInterstitialId = 'ca-app-pub-0000000000000000/0000000000';
-  static const String prodRewardedId = 'ca-app-pub-0000000000000000/0000000000';
+  static const String prodAppId = 'ca-app-pub-9625613102911691~1611231923';
+  static const String prodBannerId = 'ca-app-pub-9625613102911691/5358905244';
+  static const String prodInterstitialId = 'ca-app-pub-9625613102911691/6480415222';
+  static const String prodRewardedId = 'ca-app-pub-9625613102911691/1355694012';
 
   // --- Google'ın herkese açık test ID'leri ---
   static const String testAppId = 'ca-app-pub-3940256099942544~3347511713';
@@ -72,8 +72,8 @@ class Config {
   static const String appName = 'Neon Tüp';
   static const String privacyPolicyUrl = 'https://example.com/neon-tup/gizlilik';
 
-  /// build_apk.py şu paket adıyla projeyi oluşturur: <org>.neon_tup
-  static const String packageId = 'com.neontup.neon_tup';
+  /// Android paket adı. android/app/build.gradle.kts içindeki applicationId ile aynı olmalı.
+  static const String packageId = 'com.serhat.neontup';
 
   static const String version = '1.0.0';
 }

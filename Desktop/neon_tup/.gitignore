@@ -6,11 +6,17 @@ build/
 .flutter-plugins
 .flutter-plugins-dependencies
 pubspec.lock
+.idea/
+__pycache__/
 
-# Android (build_apk.py yeniden oluşturur)
-android/
+# Android (build_apk.py yeniden oluşturur; paket adı lib/config.dart packageId'den gelir)
+/android/*
+!/android/key.properties.example
 dist/
 local.properties
+
+# İmzalama anahtarları ve şifreleri: ASLA depoya eklemeyin
+android/key.properties
 key.properties
 *.jks
 *.keystore

@@ -1,0 +1,10 @@
+# Bu dosyayı "key.properties" adıyla aynı klasöre (android/) kopyalayın ve değerleri doldurun.
+# key.properties ve .jks dosyası .gitignore'dadır: depoya EKLEMEYİN, yedeğini güvenli bir yerde saklayın.
+#
+# storeFile: android/ klasörüne göre göreli yol ya da tam yol.
+#   Proje kökündeki anahtar için:  storeFile=../neontup-upload.jks
+#   Tam yol örneği (Windows'ta da düz eğik çizgi kullanın): storeFile=C:/anahtarlar/neontup-upload.jks
+storePassword=BURAYA_ANAHTAR_DEPOSU_SIFRESI
+keyPassword=BURAYA_ANAHTAR_SIFRESI
+keyAlias=upload
+storeFile=../neontup-upload.jks

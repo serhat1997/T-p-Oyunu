@@ -10,10 +10,14 @@ void main() {
         [0 | kReveal, 1 | kReveal],
         [1 | kReveal],
         <int>[],
+        [0 | kReveal],
       ];
+      // Listenin son elemanı tüpün en üstüdür.
       expect(Puzzle.canPour(tubes, 0, 1, 4), isTrue);
       expect(Puzzle.canPour(tubes, 0, 2, 4), isTrue);
-      expect(Puzzle.canPour(tubes, 1, 0, 4), isFalse); // üstte 0 var, 1 aktarılamaz
+      expect(Puzzle.canPour(tubes, 1, 0, 4), isTrue); // iki üst de 1
+      expect(Puzzle.canPour(tubes, 3, 0, 4), isFalse); // 0, üstü 1 olan tüpe dökülemez
+      expect(Puzzle.canPour(tubes, 2, 0, 4), isFalse); // boş tüpten dökülemez
       expect(Puzzle.canPour(tubes, 0, 0, 4), isFalse);
     });
 

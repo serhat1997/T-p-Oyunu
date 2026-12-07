@@ -8,7 +8,7 @@ Her gün geri dönmek isteyeceğin, reklam + uygulama içi satın alma ile gelir
 - Reklam: Google AdMob (banner + geçiş + ödüllü), UMP izin formu dahil
 - Satın alma: "Reklamları Kaldır" (Google Play Faturalandırma)
 
-> Önemli: Bu proje, Flutter'ın kurulu olmadığı bir ortamda yazıldı; kodun sözdizimi denetlendi ve seviye üretici/çözücü algoritması ayrıca test edildi, ancak **APK ilk kez sizin bilgisayarınızda derlenecek**. İlk derlemede küçük bir uyarı/hata çıkarsa çıktıyı olduğu gibi iletin, hızlıca düzeltilir.
+> Proje Flutter 3.32 ile derlendi; `flutter analyze` temiz, `flutter test` geçiyor. Paket adı: `com.serhat.neontup`. Hedef SDK: API 36 (Android 16).
 
 ---
 
@@ -40,11 +40,14 @@ Seçenekler:
 ```
 python tools/build_apk.py --debug        # daha hızlı derleme (test için)
 python tools/build_apk.py --split        # ABI'ye göre küçük APK'lar (arm64 için olanı kullanın)
-python tools/build_apk.py --aab          # Play Store için .aab paketi de üretir
-python tools/build_apk.py --org com.sirketadi   # paket adı: com.sirketadi.neon_tup
+python tools/build_apk.py --aab          # Play Store için .aab paketi de üretir (android/key.properties şart)
+python tools/build_apk.py --prepare-only # sadece android/ klasörünü hazırla, derleme yapma
+python tools/build_apk.py --sync-package # android/ başka paket adıyla oluşmuşsa config.dart'takine çevir
 ```
 
-Betik otomatik olarak: Android klasörünü oluşturur, internet iznini ve AdMob kimliğini ekler, uygulama adını/ikonunu ayarlar, minSdk'yi yükseltir, `flutter pub get` ve `flutter build apk` çalıştırır.
+Betik otomatik olarak: Android klasörünü oluşturur, paket adını (`namespace`, `applicationId`, `MainActivity`) `lib/config.dart` içindeki `packageId` ile eşler ve doğrular, internet iznini ve AdMob kimliğini ekler, uygulama adını/ikonunu ayarlar, minSdk'yi 24'e, compileSdk/targetSdk'yi 36'ya yükseltir, release imzalamasını `android/key.properties` dosyasına bağlar, `flutter pub get` ve `flutter build apk` çalıştırır. Tekrar çalıştırmak güvenlidir; hiçbir şeyi iki kez eklemez.
+
+**Paket adı:** `com.serhat.neontup`. Tek kaynak `lib/config.dart` → `packageId`. `android/` klasörü git'e eklenmez, her bilgisayarda betik tarafından bu değerle üretilir. Android tarafındaki paket adı `packageId` ile uyuşmazsa betik durur ve ne yapılacağını söyler. Paket adı Play'de yayınlandıktan sonra **değiştirilemez**.
 
 ## 3) Telefona gönder
 
@@ -67,13 +70,45 @@ Varsayılan olarak oyun **Google'ın test reklamlarını** gösterir (güvenli, 
 
 ## 5) Play Store'a yayın kontrol listesi
 
-- [ ] Kendi **imzalama anahtarınız** (keystore) ve `android/key.properties` ile `--aab` derlemesi (Flutter belgeleri: *Build and release an Android app*). Anahtarı kaybetmeyin.
-- [ ] Benzersiz paket adı (`--org`) – yayınlandıktan sonra değiştirilemez.
+- [ ] Kendi **imzalama anahtarınız** (keystore) ve `android/key.properties` ile `--aab` derlemesi (aşağıdaki *İmzalama anahtarı* bölümü). Anahtarı kaybetmeyin.
+- [ ] Benzersiz paket adı (`lib/config.dart` → `packageId`, şu an `com.serhat.neontup`) – yayınlandıktan sonra değiştirilemez.
+- [ ] Her yüklemede sürüm numarasını artırın (aşağıdaki *Sürüm numarası* bölümü).
 - [ ] Gizlilik politikası sayfası (AdMob + Play için şart) ve Play Console **Data safety** formu (reklam kimliği kullanıldığını belirtin).
 - [ ] Play Console'da `remove_ads` kimlikli **tek seferlik ürün** (uygulama içi ürün) oluşturun, fiyatı belirleyin (ör. 79,99 TL).
 - [ ] Yeni kişisel geliştirici hesabıysanız: yayından önce **en az 12 test kullanıcısıyla 14 gün kapalı test** zorunlu.
 - [ ] Mağaza görselleri: `store/icon_512.png` ve `store/feature_graphic.png` hazır; telefon ekran görüntülerini kendi cihazınızdan alın.
 - [ ] Hedef kitleyi **13+/genel** seçin (çocuklara yönelik "Aile" programı reklam kurallarını sıkılaştırır).
+
+### İmzalama anahtarı (Play Store için)
+
+Play Store'a yüklenen paket **sizin** yükleme anahtarınızla imzalanmalıdır. Anahtarı bir kez oluşturun (proje klasöründe; `keytool`, Android Studio'nun JDK'sı ile gelir: `"C:\Program Files\Android\Android Studio\jbr\bin\keytool.exe"`):
+
+```
+keytool -genkey -v -keystore neontup-upload.jks -keyalg RSA -keysize 2048 -validity 10000 -alias upload
+```
+
+Komut bir şifre ve ad/kurum bilgileri sorar. Sonra `android/key.properties.example` dosyasını `android/key.properties` olarak kopyalayıp doldurun:
+
+```
+storePassword=<anahtar deposu şifresi>
+keyPassword=<anahtar şifresi; keytool ayrı sormadıysa aynısı>
+keyAlias=upload
+storeFile=../neontup-upload.jks
+```
+
+- `storeFile` yolu `android/` klasörüne göredir (`../` = proje kökü). Tam yol da yazılabilir; Windows'ta da **düz eğik çizgi** kullanın: `C:/anahtarlar/neontup-upload.jks`.
+- `key.properties`, `*.jks` ve `*.keystore` `.gitignore`'dadır: **depoya eklemeyin**, `.jks` dosyasının ve şifrelerin yedeğini güvenli bir yerde saklayın. Anahtar kaybolursa uygulamayı güncelleyemezsiniz (Play App Signing açıksa yükleme anahtarı Play Console'dan sıfırlatılabilir).
+- `key.properties` varken `build_apk.bat` ve `--aab` derlemeleri bu anahtarla imzalanır.
+- `key.properties` yoksa: `--aab` derlemesi hata verip durur. Normal APK derlemesi test için yine çalışır ama **debug anahtarıyla** imzalanır ve betik bunu açıkça uyarır. Bu APK Play Store'a yüklenemez.
+
+### Sürüm numarası
+
+Sürüm iki yerde tutulur ve aynı olmalıdır (betik uyuşmazlıkta durur):
+
+- `pubspec.yaml` → `version: 1.0.0+1` (`1.0.0` kullanıcıya görünen sürüm, `+1` build numarası / versionCode)
+- `lib/config.dart` → `version = '1.0.0'`
+
+**Play'e her yüklemede `+` sonrasındaki build numarasını artırın** (`1.0.0+1` → `1.0.0+2`). Play aynı build numarasıyla ikinci yüklemeyi reddeder. Görünen sürümü değiştirirseniz (`1.0.1+3` gibi) `config.dart` içindeki `version` değerini de güncelleyin.
 
 ## 6) Neleri değiştirebilirsiniz? (`lib/config.dart`)
 
